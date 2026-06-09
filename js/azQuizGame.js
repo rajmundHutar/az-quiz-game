@@ -67,6 +67,33 @@ class AzQuizGame {
             [20, 21, 26],
             [21, 27]
         ];
+        this.messageTimer = null;
+    }
+
+    showMessage(text, duration = 3000) {
+        const msg = document.getElementById("message");
+        msg.textContent = text;
+        clearTimeout(this.messageTimer);
+        msg.style.transition = "opacity 300ms";
+        msg.style.opacity = 1;
+        this.messageTimer = setTimeout(() => {
+            msg.style.opacity = 0;
+        }, duration);
+    }
+
+    makeAccessible(el, label, onActivate) {
+        el.setAttribute("role", "button");
+        el.setAttribute("tabindex", "0");
+        if (label) {
+            el.setAttribute("aria-label", label);
+        }
+        el.addEventListener("click", onActivate);
+        el.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onActivate(e);
+            }
+        });
     }
 
     fadeIn(el, duration = 400) {
@@ -129,11 +156,18 @@ class AzQuizGame {
 
     bind() {
         for (const number of document.getElementsByClassName("number")) {
-            number.addEventListener("click", (event) => this.selectHex(event));
+            this.makeAccessible(number, `Pole ${number.textContent}`, (event) => this.selectHex(event));
         }
 
+        const colorLabels = {
+            tym0: "Přiřadit hráči 1",
+            tym1: "Přiřadit hráči 2",
+            dark: "Označit jako neuhodnuté",
+            empty: "Vymazat pole",
+            butt_los: "Losovat o pole"
+        };
         for (const color of document.getElementsByClassName("colors")) {
-            color.addEventListener("click", (event) => this.selectColor(this.settings.selectedNum, event.target.id));
+            this.makeAccessible(color, colorLabels[color.id], (event) => this.selectColor(this.settings.selectedNum, event.target.id));
         }
 
         document.addEventListener("keydown", (e) => {
@@ -146,13 +180,13 @@ class AzQuizGame {
             }
         });
 
-        document.getElementById("img_tym_left").addEventListener("click", () => this.changePlayerColor(0));
-        document.getElementById("img_tym_right").addEventListener("click", () => this.changePlayerColor(1));
+        this.makeAccessible(document.getElementById("img_tym_left"), "Změnit barvu hráče 1", () => this.changePlayerColor(0));
+        this.makeAccessible(document.getElementById("img_tym_right"), "Změnit barvu hráče 2", () => this.changePlayerColor(1));
         document.getElementById("name_tym_left").addEventListener("keyup", (ele) => this.changePlayerName(0, ele.target.innerText));
         document.getElementById("name_tym_right").addEventListener("keyup", (ele) => this.changePlayerName(1, ele.target.innerText));
 
-        document.getElementById("help_button").addEventListener("click", () => this.fadeIn(document.getElementById("help"), 500));
-        document.getElementById("close_help_button").addEventListener("click", () => this.fadeOut(document.getElementById("help"), 500));
+        this.makeAccessible(document.getElementById("help_button"), null, () => this.fadeIn(document.getElementById("help"), 500));
+        this.makeAccessible(document.getElementById("close_help_button"), null, () => this.fadeOut(document.getElementById("help"), 500));
 
         for (const event of ["resize", "load"]) {
             window.addEventListener(event, () => this.setProperGameHeight());
@@ -185,15 +219,15 @@ class AzQuizGame {
 
     checkSetup() {
         if (this.players[0].color === "grey" || this.players[1].color === "grey") {
-            alert("Vyber barvu týmům / hráčům");
+            this.showMessage("Vyber barvu týmům / hráčům");
             return false;
         }
         if (this.players[0].color === this.players[1].color) {
-            alert("Vyber rozdílnou barvu týmům / hráčům");
+            this.showMessage("Vyber rozdílnou barvu týmům / hráčům");
             return false;
         }
         if (this.players[0].name === "" || this.players[1].name === "") {
-            alert("Nastav jména týmů / hráčů");
+            this.showMessage("Nastav jména týmů / hráčů");
             return false;
         }
         this.settings.gameStarted = true;
@@ -304,9 +338,9 @@ class AzQuizGame {
 
     endGame(winColor) {
         if (this.players[0].color === winColor) {
-            alert(`Vyhrál tým ${this.players[0].name}`);
+            this.showMessage(`Vyhrál tým ${this.players[0].name}`, 6000);
         } else if (this.players[1].color === winColor) {
-            alert(`Vyhrál tým ${this.players[1].name}`);
+            this.showMessage(`Vyhrál tým ${this.players[1].name}`, 6000);
         }
         const winningEls = [];
         for (const el of document.getElementsByClassName(`${winColor}_hex`)) {
