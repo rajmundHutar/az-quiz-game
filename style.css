@@ -59,10 +59,6 @@ div.screen#uvod {
     background-color: rgba(160, 160, 160, .8);
 }
 
-div.screen#help {
-    background-color: rgba(160, 160, 160, .8);
-}
-
 div.screen#lottery {
     background-color: rgba(160, 160, 160, .8);
 }
@@ -169,23 +165,30 @@ div#los_prava {
 }
 
 /*Nápověda*/
-div#help {
-
+dialog#help {
+    position: relative;
+    max-width: 640px;
+    width: 90%;
+    border: none;
+    border-radius: 8px;
+    padding: 30px 40px 80px;
+    background-color: #fff;
+    color: #222;
+    font-size: 120%;
 }
 
-div#help div.text {
-    font-size: 150%;
-    margin: 0 15% 0 15%;
+dialog#help::backdrop {
+    background-color: rgba(0, 0, 0, .6);
 }
 
-div#help div.text > ul {
+dialog#help div.text > ul {
     margin: 0;
-    padding-top: 100px;
+    padding-left: 20px;
 }
 
-div#help #close_help_button {
+dialog#help #close_help_button {
     position: absolute;
-    right: 37px;
+    right: 30px;
     bottom: 20px;
 }
 
@@ -249,6 +252,28 @@ div div.jmeno a:hover {
     color: #fff;
     background-color: #286090;
     border-color: #204d74;
+}
+
+#lang_switch {
+    position: absolute;
+    bottom: 62px;
+    right: 20px;
+    display: flex;
+    gap: 4px;
+}
+
+#lang_switch span {
+    padding: 4px 10px;
+    background-color: rgba(160, 160, 160, .6);
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    user-select: none;
+}
+
+#lang_switch span.active {
+    background-color: #337ab7;
+    color: #fff;
 }
 
 #message {

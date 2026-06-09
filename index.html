@@ -41,17 +41,21 @@
         <div class="team" id="tym_left">
             <div id='img_tym_left'></div>
             <div class="name">
-                <span contenteditable="true" id='name_tym_left'>Team 1</span>
+                <span contenteditable="true" id='name_tym_left'>Tým 1</span>
             </div>
         </div>
 
         <div class="team" id="tym_right">
             <div id='img_tym_right'></div>
             <div class="name">
-                <span contenteditable="true" id='name_tym_right'>Team 2</span>
+                <span contenteditable="true" id='name_tym_right'>Tým 2</span>
             </div>
         </div>
-        <div class="button" id="help_button">Nápověda</div>
+        <div class="button" id="help_button" data-i18n="help.button">Nápověda</div>
+        <div id="lang_switch">
+            <span data-lang="cs">CZ</span>
+            <span data-lang="en">EN</span>
+        </div>
     </div>
 
     <div id="color_select">
@@ -70,38 +74,10 @@
     </div>
 </div>
 
-<div class="screen" id="help">
-    <div class="page">
-        <div class="text">
-            <ul>
-                <li>Před začátkem hry:<br>
-                    <ul>
-                        <li>Vyplň jména týmů / hráčů</li>
-                        <li>Vyber barvy týmů / hráčů</li>
-                    </ul>
-                </li>
-                <li>Po kliknutí na vybrané pole je možné:
-                    <ul>
-                        <li>Přiřadit pole týmu / hráči</li>
-                        <li>Nastavit pole jako neuhodnuté</li>
-                        <li>Je možné o pole losovat</li>
-                    </ul>
-                </li>
-                <li>Při losování:
-                    <ul>
-                        <li>Pravý tým / hráč mačká tlačítko + na numerické klávenici nebo klávesu Backspace</li>
-                        <li>Levý tým / hráč mačká tlačítko Levý Shift</li>
-                    </ul>
-                </li>
-                <li>Po spojení všech tří stěn trojúhelníku hra oznámí vítěze</li>
-                <li>TIP: Zapni režim celé obrazovky (F11)</li>
-            </ul>
-
-        </div>
-        <div class="button" id="close_help_button">Zpět</div>
-    </div>
-    <div class='jmeno'>Rája Hutař<br><a href='https://rajmund.dev' target="_blank">rajmund.dev</a></div>
-</div>
+<dialog id="help">
+    <div class="text" data-i18n-html="help.body"></div>
+    <div class="button" id="close_help_button" data-i18n="help.close">Zpět</div>
+</dialog>
 
 <div class="screen" id="uvod">
     <div class="page">

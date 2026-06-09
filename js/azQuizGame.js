@@ -1,3 +1,90 @@
+const TRANSLATIONS = {
+    cs: {
+        title: "AZ Kvíz",
+        team1: "Tým 1",
+        team2: "Tým 2",
+        "help.button": "Nápověda",
+        "help.close": "Zpět",
+        "help.body": `<ul>
+            <li>Před začátkem hry:<br>
+                <ul>
+                    <li>Vyplň jména týmů / hráčů</li>
+                    <li>Vyber barvy týmů / hráčů</li>
+                </ul>
+            </li>
+            <li>Po kliknutí na vybrané pole je možné:
+                <ul>
+                    <li>Přiřadit pole týmu / hráči</li>
+                    <li>Nastavit pole jako neuhodnuté</li>
+                    <li>Je možné o pole losovat</li>
+                </ul>
+            </li>
+            <li>Při losování:
+                <ul>
+                    <li>Pravý tým / hráč mačká tlačítko + na numerické klávenici nebo klávesu Backspace</li>
+                    <li>Levý tým / hráč mačká tlačítko Levý Shift</li>
+                </ul>
+            </li>
+            <li>Po spojení všech tří stěn trojúhelníku hra oznámí vítěze</li>
+            <li>TIP: Zapni režim celé obrazovky (F11)</li>
+        </ul>`,
+        "msg.pickColor": "Vyber barvu týmům / hráčům",
+        "msg.differentColor": "Vyber rozdílnou barvu týmům / hráčům",
+        "msg.setNames": "Nastav jména týmů / hráčů",
+        "msg.win": "Vyhrál tým {name}",
+        "aria.field": "Pole {n}",
+        "aria.assign1": "Přiřadit hráči 1",
+        "aria.assign2": "Přiřadit hráči 2",
+        "aria.dark": "Označit jako neuhodnuté",
+        "aria.clear": "Vymazat pole",
+        "aria.lottery": "Losovat o pole",
+        "aria.color1": "Změnit barvu hráče 1",
+        "aria.color2": "Změnit barvu hráče 2"
+    },
+    en: {
+        title: "AZ Quiz",
+        team1: "Team 1",
+        team2: "Team 2",
+        "help.button": "Help",
+        "help.close": "Back",
+        "help.body": `<ul>
+            <li>Before the game starts:<br>
+                <ul>
+                    <li>Fill in the team / player names</li>
+                    <li>Choose the team / player colours</li>
+                </ul>
+            </li>
+            <li>After clicking a field you can:
+                <ul>
+                    <li>Assign the field to a team / player</li>
+                    <li>Mark the field as missed</li>
+                    <li>Draw for the field</li>
+                </ul>
+            </li>
+            <li>During the draw:
+                <ul>
+                    <li>The right team / player presses the + key on the numpad or Backspace</li>
+                    <li>The left team / player presses Left Shift</li>
+                </ul>
+            </li>
+            <li>The game announces the winner once all three sides of the triangle are connected</li>
+            <li>TIP: Turn on fullscreen mode (F11)</li>
+        </ul>`,
+        "msg.pickColor": "Choose a colour for the teams / players",
+        "msg.differentColor": "Choose different colours for the teams / players",
+        "msg.setNames": "Set the team / player names",
+        "msg.win": "Team {name} won",
+        "aria.field": "Field {n}",
+        "aria.assign1": "Assign to player 1",
+        "aria.assign2": "Assign to player 2",
+        "aria.dark": "Mark as missed",
+        "aria.clear": "Clear field",
+        "aria.lottery": "Draw for the field",
+        "aria.color1": "Change player 1 colour",
+        "aria.color2": "Change player 2 colour"
+    }
+};
+
 class AzQuizGame {
     constructor() {
         this.players = [
@@ -68,6 +155,80 @@ class AzQuizGame {
             [21, 27]
         ];
         this.messageTimer = null;
+        this.lang = this.getStoredLang();
+    }
+
+    getStoredLang() {
+        const stored = localStorage.getItem("azquiz-lang");
+        return (stored === "cs" || stored === "en") ? stored : "cs";
+    }
+
+    t(key, vars = {}) {
+        let str = TRANSLATIONS[this.lang][key] || TRANSLATIONS.cs[key] || key;
+        for (const k of Object.keys(vars)) {
+            str = str.replace(`{${k}}`, vars[k]);
+        }
+        return str;
+    }
+
+    setLanguage(lang) {
+        if (lang !== "cs" && lang !== "en") {
+            return;
+        }
+        this.lang = lang;
+        localStorage.setItem("azquiz-lang", lang);
+        this.applyTranslations();
+    }
+
+    applyTranslations() {
+        document.documentElement.lang = this.lang;
+        document.title = this.t("title");
+
+        for (const el of document.querySelectorAll("[data-i18n]")) {
+            el.textContent = this.t(el.dataset.i18n);
+        }
+        for (const el of document.querySelectorAll("[data-i18n-html]")) {
+            el.innerHTML = this.t(el.dataset.i18nHtml);
+        }
+
+        for (const number of document.getElementsByClassName("number")) {
+            number.setAttribute("aria-label", this.t("aria.field", {n: number.textContent}));
+        }
+        const colorAria = {
+            tym0: "aria.assign1",
+            tym1: "aria.assign2",
+            dark: "aria.dark",
+            empty: "aria.clear",
+            butt_los: "aria.lottery"
+        };
+        for (const color of document.getElementsByClassName("colors")) {
+            color.setAttribute("aria-label", this.t(colorAria[color.id]));
+        }
+        document.getElementById("img_tym_left").setAttribute("aria-label", this.t("aria.color1"));
+        document.getElementById("img_tym_right").setAttribute("aria-label", this.t("aria.color2"));
+
+        this.applyDefaultNames();
+
+        for (const sw of document.querySelectorAll("#lang_switch [data-lang]")) {
+            sw.classList.toggle("active", sw.dataset.lang === this.lang);
+        }
+    }
+
+    applyDefaultNames() {
+        const allDefaults = {
+            name_tym_left: [TRANSLATIONS.cs.team1, TRANSLATIONS.en.team1],
+            name_tym_right: [TRANSLATIONS.cs.team2, TRANSLATIONS.en.team2]
+        };
+        const keys = {name_tym_left: "team1", name_tym_right: "team2"};
+        for (const id of Object.keys(allDefaults)) {
+            const span = document.getElementById(id);
+            const current = span.innerText.trim();
+            // only replace the visible placeholder while it is still a default;
+            // a user-typed name (tracked via players[].name) is left untouched
+            if (current === "" || allDefaults[id].includes(current)) {
+                span.innerText = this.t(keys[id]);
+            }
+        }
     }
 
     showMessage(text, duration = 3000) {
@@ -81,12 +242,9 @@ class AzQuizGame {
         }, duration);
     }
 
-    makeAccessible(el, label, onActivate) {
+    makeAccessible(el, onActivate) {
         el.setAttribute("role", "button");
         el.setAttribute("tabindex", "0");
-        if (label) {
-            el.setAttribute("aria-label", label);
-        }
         el.addEventListener("click", onActivate);
         el.addEventListener("keydown", (e) => {
             if (e.key === "Enter" || e.key === " ") {
@@ -129,7 +287,7 @@ class AzQuizGame {
 
     start() {
         //Starting animation
-        for (const id of ["help", "lottery", "color_select"]) {
+        for (const id of ["lottery", "color_select"]) {
             document.getElementById(id).style.display = "none";
         }
         const uvod = document.getElementById("uvod");
@@ -137,6 +295,7 @@ class AzQuizGame {
 
         this.applyColors();
         this.bind();
+        this.applyTranslations();
     }
 
     applyColors() {
@@ -156,18 +315,11 @@ class AzQuizGame {
 
     bind() {
         for (const number of document.getElementsByClassName("number")) {
-            this.makeAccessible(number, `Pole ${number.textContent}`, (event) => this.selectHex(event));
+            this.makeAccessible(number, (event) => this.selectHex(event));
         }
 
-        const colorLabels = {
-            tym0: "Přiřadit hráči 1",
-            tym1: "Přiřadit hráči 2",
-            dark: "Označit jako neuhodnuté",
-            empty: "Vymazat pole",
-            butt_los: "Losovat o pole"
-        };
         for (const color of document.getElementsByClassName("colors")) {
-            this.makeAccessible(color, colorLabels[color.id], (event) => this.selectColor(this.settings.selectedNum, event.target.id));
+            this.makeAccessible(color, (event) => this.selectColor(this.settings.selectedNum, event.target.id));
         }
 
         document.addEventListener("keydown", (e) => {
@@ -180,13 +332,17 @@ class AzQuizGame {
             }
         });
 
-        this.makeAccessible(document.getElementById("img_tym_left"), "Změnit barvu hráče 1", () => this.changePlayerColor(0));
-        this.makeAccessible(document.getElementById("img_tym_right"), "Změnit barvu hráče 2", () => this.changePlayerColor(1));
+        this.makeAccessible(document.getElementById("img_tym_left"), () => this.changePlayerColor(0));
+        this.makeAccessible(document.getElementById("img_tym_right"), () => this.changePlayerColor(1));
         document.getElementById("name_tym_left").addEventListener("keyup", (ele) => this.changePlayerName(0, ele.target.innerText));
         document.getElementById("name_tym_right").addEventListener("keyup", (ele) => this.changePlayerName(1, ele.target.innerText));
 
-        this.makeAccessible(document.getElementById("help_button"), null, () => this.fadeIn(document.getElementById("help"), 500));
-        this.makeAccessible(document.getElementById("close_help_button"), null, () => this.fadeOut(document.getElementById("help"), 500));
+        this.makeAccessible(document.getElementById("help_button"), () => document.getElementById("help").showModal());
+        this.makeAccessible(document.getElementById("close_help_button"), () => document.getElementById("help").close());
+
+        for (const sw of document.querySelectorAll("#lang_switch [data-lang]")) {
+            this.makeAccessible(sw, () => this.setLanguage(sw.dataset.lang));
+        }
 
         for (const event of ["resize", "load"]) {
             window.addEventListener(event, () => this.setProperGameHeight());
@@ -219,15 +375,15 @@ class AzQuizGame {
 
     checkSetup() {
         if (this.players[0].color === "grey" || this.players[1].color === "grey") {
-            this.showMessage("Vyber barvu týmům / hráčům");
+            this.showMessage(this.t("msg.pickColor"));
             return false;
         }
         if (this.players[0].color === this.players[1].color) {
-            this.showMessage("Vyber rozdílnou barvu týmům / hráčům");
+            this.showMessage(this.t("msg.differentColor"));
             return false;
         }
         if (this.players[0].name === "" || this.players[1].name === "") {
-            this.showMessage("Nastav jména týmů / hráčů");
+            this.showMessage(this.t("msg.setNames"));
             return false;
         }
         this.settings.gameStarted = true;
@@ -338,9 +494,9 @@ class AzQuizGame {
 
     endGame(winColor) {
         if (this.players[0].color === winColor) {
-            this.showMessage(`Vyhrál tým ${this.players[0].name}`, 6000);
+            this.showMessage(this.t("msg.win", {name: this.players[0].name}), 6000);
         } else if (this.players[1].color === winColor) {
-            this.showMessage(`Vyhrál tým ${this.players[1].name}`, 6000);
+            this.showMessage(this.t("msg.win", {name: this.players[1].name}), 6000);
         }
         const winningEls = [];
         for (const el of document.getElementsByClassName(`${winColor}_hex`)) {
