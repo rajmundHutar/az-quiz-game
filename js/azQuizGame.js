@@ -68,10 +68,43 @@ var AzQuizGame = {
     ]
 };
 
+AzQuizGame.fadeIn = function (el, duration) {
+    duration = duration || 400;
+    el.style.transition = "opacity " + duration + "ms";
+    el.style.opacity = 0;
+    el.style.display = "";
+    void el.offsetHeight; // force reflow so the transition runs
+    el.style.opacity = 1;
+};
+
+AzQuizGame.fadeOut = function (el, duration) {
+    duration = duration || 400;
+    el.style.transition = "opacity " + duration + "ms";
+    el.style.opacity = 1;
+    void el.offsetHeight; // force reflow so the transition runs
+    el.style.opacity = 0;
+    setTimeout(function () {
+        el.style.display = "none";
+    }, duration);
+};
+
+AzQuizGame.removeClasses = function (el, classStr) {
+    classStr.split(" ").forEach(function (c) {
+        if (c) {
+            el.classList.remove(c);
+        }
+    });
+};
+
 AzQuizGame.start = function () {
     //Starting animation
-    $("#help, #lottery, #color_select").hide();
-    $("#uvod").delay(2000).fadeOut(1000);
+    ["help", "lottery", "color_select"].forEach(function (id) {
+        document.getElementById(id).style.display = "none";
+    });
+    var uvod = document.getElementById("uvod");
+    setTimeout(function () {
+        AzQuizGame.fadeOut(uvod, 1000);
+    }, 2000);
 
     this.applyColors();
     this.bind();
@@ -79,11 +112,13 @@ AzQuizGame.start = function () {
 
 AzQuizGame.applyColors = function () {
     var rmClasses = "blue_hex yellow_hex grey_hex green_hex red_hex";
-    $("#img_tym_left").removeClass(rmClasses).addClass(this.players[0].color + "_hex");
-    $("#img_tym_right").removeClass(rmClasses).addClass(this.players[1].color + "_hex");
-
-    $("#tym0").removeClass(rmClasses).addClass(this.players[0].color + "_hex");
-    $("#tym1").removeClass(rmClasses).addClass(this.players[1].color + "_hex");
+    var ids = ["img_tym_left", "img_tym_right", "tym0", "tym1"];
+    var colors = [this.players[0].color, this.players[1].color, this.players[0].color, this.players[1].color];
+    for (var i = 0; i < ids.length; i++) {
+        var el = document.getElementById(ids[i]);
+        this.removeClasses(el, rmClasses);
+        el.classList.add(colors[i] + "_hex");
+    }
 };
 
 AzQuizGame.bind = function () {
@@ -125,11 +160,11 @@ AzQuizGame.bind = function () {
     });
 
     document.getElementById("help_button").addEventListener("click", function () {
-        $("#help").fadeIn(500);
+        AzQuizGame.fadeIn(document.getElementById("help"), 500);
     });
 
     document.getElementById("close_help_button").addEventListener("click", function () {
-        $("#help").fadeOut(500);
+        AzQuizGame.fadeOut(document.getElementById("help"), 500);
     });
 
     var events = ["resize", "load"];
@@ -157,11 +192,11 @@ AzQuizGame.selectHex = function (event) {
         return;
     }
     this.settings.selectedNum = event.target.id.split("_")[1];
-    var colorSelect = $('#color_select');
-    colorSelect.css({
-        top: (event.pageY / this.settings.zoom) + 20,
-        left: (event.pageX / this.settings.zoom) - (colorSelect.width() / 2)
-    }).fadeIn(200);
+    var colorSelect = document.getElementById("color_select");
+    colorSelect.style.display = ""; // make it measurable before centering
+    colorSelect.style.top = ((event.pageY / this.settings.zoom) + 20) + "px";
+    colorSelect.style.left = ((event.pageX / this.settings.zoom) - (colorSelect.offsetWidth / 2)) + "px";
+    this.fadeIn(colorSelect, 200);
 };
 
 AzQuizGame.checkSetup = function () {
@@ -212,26 +247,26 @@ AzQuizGame.selectColor = function (id, action) {
     if (action === "butt_los") {
         this.startLottery();
     } else {
-        var $div = $("#div_" + id);
-        $div.removeClass(this.players[0].color + "_hex " + this.players[1].color + "_hex dark_hex");
+        var div = document.getElementById("div_" + id);
+        this.removeClasses(div, this.players[0].color + "_hex " + this.players[1].color + "_hex dark_hex");
 
         if (action === "tym0") {
-            $div.addClass(this.players[0].color + "_hex");
+            div.classList.add(this.players[0].color + "_hex");
             this.startPrimGraph(id, this.players[0].color);
         } else if (action === "tym1") {
-            $div.addClass(this.players[1].color + "_hex");
+            div.classList.add(this.players[1].color + "_hex");
             this.startPrimGraph(id, this.players[1].color);
         } else if (action === "dark") {
-            $div.addClass("dark_hex");
+            div.classList.add("dark_hex");
         }
     }
-    $('#color_select').fadeOut(500);
+    this.fadeOut(document.getElementById("color_select"), 500);
 };
 
 
 AzQuizGame.startLottery = function () {
     this.settings.lottery.isRunning = true;
-    $("#lottery").fadeIn(500);
+    this.fadeIn(document.getElementById("lottery"), 500);
     AzQuizGame.lottery();
     this.settings.lottery.interval = setInterval(function () {
         AzQuizGame.lottery();
@@ -242,8 +277,8 @@ AzQuizGame.lottery = function () {
     var max = 4, min = 0;
     this.settings.lottery.left = Math.floor(Math.random() * (max - min + 1)) + min;
     this.settings.lottery.right = 4 - Math.floor(Math.random() * (max - min + 1)) + min;
-    $("#los_leva").html("<img src=\"./obr/" + this.settings.lottery.shapes[this.settings.lottery.left] + "/" + this.settings.lottery.shapes[this.settings.lottery.left] + "_grey.png\">");
-    $("#los_prava").html("<img src=\"./obr/" + this.settings.lottery.shapes[this.settings.lottery.right] + "/" + this.settings.lottery.shapes[this.settings.lottery.right] + "_grey.png\">");
+    document.getElementById("los_leva").innerHTML = "<img src=\"./obr/" + this.settings.lottery.shapes[this.settings.lottery.left] + "/" + this.settings.lottery.shapes[this.settings.lottery.left] + "_grey.png\">";
+    document.getElementById("los_prava").innerHTML = "<img src=\"./obr/" + this.settings.lottery.shapes[this.settings.lottery.right] + "/" + this.settings.lottery.shapes[this.settings.lottery.right] + "_grey.png\">";
 };
 
 AzQuizGame.lotteryKeyboardClick = function (keyCode) {
@@ -252,23 +287,26 @@ AzQuizGame.lotteryKeyboardClick = function (keyCode) {
 
     if (this.settings.lottery.left === this.settings.lottery.right) {
         if (this.settings.lottery.keyCodeLeft.includes(keyCode)) {
-            $("#los_leva").html("<img src=\"./obr/" + this.settings.lottery.shapes[this.settings.lottery.left] + "/" + this.settings.lottery.shapes[this.settings.lottery.left] + "_" + this.players[0].color + ".png\">");
+            document.getElementById("los_leva").innerHTML = "<img src=\"./obr/" + this.settings.lottery.shapes[this.settings.lottery.left] + "/" + this.settings.lottery.shapes[this.settings.lottery.left] + "_" + this.players[0].color + ".png\">";
             this.selectColor(this.settings.selectedNum, "tym0");
         } else if (this.settings.lottery.keyCodeRight.includes(keyCode)) {
-            $("#los_prava").html("<img src=\"./obr/" + this.settings.lottery.shapes[this.settings.lottery.right] + "/" + this.settings.lottery.shapes[this.settings.lottery.right] + "_" + this.players[1].color + ".png\">");
+            document.getElementById("los_prava").innerHTML = "<img src=\"./obr/" + this.settings.lottery.shapes[this.settings.lottery.right] + "/" + this.settings.lottery.shapes[this.settings.lottery.right] + "_" + this.players[1].color + ".png\">";
             this.selectColor(this.settings.selectedNum, "tym1");
         }
     } else {
         if (this.settings.lottery.keyCodeLeft.includes(keyCode)) {
-            $("#los_prava").html("<img src=\"./obr/" + this.settings.lottery.shapes[this.settings.lottery.right] + "/" + this.settings.lottery.shapes[this.settings.lottery.right] + "_" + this.players[1].color + ".png\">");
+            document.getElementById("los_prava").innerHTML = "<img src=\"./obr/" + this.settings.lottery.shapes[this.settings.lottery.right] + "/" + this.settings.lottery.shapes[this.settings.lottery.right] + "_" + this.players[1].color + ".png\">";
             this.selectColor(this.settings.selectedNum, "tym1");
         } else if (this.settings.lottery.keyCodeRight.includes(keyCode)) {
-            $("#los_leva").html("<img src=\"./obr/" + this.settings.lottery.shapes[this.settings.lottery.left] + "/" + this.settings.lottery.shapes[this.settings.lottery.left] + "_" + this.players[0].color + ".png\">");
+            document.getElementById("los_leva").innerHTML = "<img src=\"./obr/" + this.settings.lottery.shapes[this.settings.lottery.left] + "/" + this.settings.lottery.shapes[this.settings.lottery.left] + "_" + this.players[0].color + ".png\">";
             this.selectColor(this.settings.selectedNum, "tym0");
         }
     }
 
-    $("#lottery").delay(1000).fadeOut(500);
+    var lottery = document.getElementById("lottery");
+    setTimeout(function () {
+        AzQuizGame.fadeOut(lottery, 500);
+    }, 1000);
 };
 
 AzQuizGame.startPrimGraph = function (num, color) {
@@ -291,21 +329,23 @@ AzQuizGame.endGame = function (winColor) {
         alert("Vyhrál tým " + this.players[1].name);
     }
     var list = document.getElementsByClassName(winColor + "_hex");
-    var winningIds = [];
+    var winningEls = [];
     for (var i = 0; i < list.length; i++) {
         if (list[i].id.slice(0, 4) === "div_") {
-            winningIds.push("#" + list[i].id);
+            winningEls.push(list[i]);
         }
     }
 
     this.settings.endGame.timerWin = setInterval(function () {
-        if (AzQuizGame.settings.endGame.blink) {
-            $(winningIds.join(", ")).removeClass(winColor + "_hex");
-            AzQuizGame.settings.endGame.blink = false;
-        } else {
-            $(winningIds.join(", ")).addClass(winColor + "_hex");
-            AzQuizGame.settings.endGame.blink = true;
-        }
+        var add = !AzQuizGame.settings.endGame.blink;
+        winningEls.forEach(function (el) {
+            if (add) {
+                el.classList.add(winColor + "_hex");
+            } else {
+                el.classList.remove(winColor + "_hex");
+            }
+        });
+        AzQuizGame.settings.endGame.blink = add;
     }, 200);
 };
 
@@ -325,7 +365,7 @@ AzQuizGame.primGraph = function (pos, color) {
     for (var i = 0; i < this.neighbors[pos].length; i++) {
         var new_neigh = this.neighbors[pos][i];
         if (this.settings.endGame.toVisit.indexOf(new_neigh) === -1 && this.settings.endGame.visited.indexOf(new_neigh) < 0) {
-            var src = $("div#div_" + new_neigh).attr("class");
+            var src = document.getElementById("div_" + new_neigh).className;
             if (src.indexOf(color) !== -1) {
                 this.settings.endGame.toVisit.push(parseFloat(new_neigh));
             }
