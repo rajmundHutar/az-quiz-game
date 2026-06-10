@@ -282,7 +282,7 @@ class AzQuizGame {
 
     lotteryImg(shapeIndex, color) {
         const shape = this.settings.lottery.shapes[shapeIndex];
-        return `<img src="./obr/${shape}/${shape}_${color}.png">`;
+        return `<div class="lot_shape shape_${shape} ${color}_hex"></div>`;
     }
 
     start() {

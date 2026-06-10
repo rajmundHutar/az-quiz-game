@@ -1,3 +1,13 @@
+:root {
+    --hex-clip: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    --c-grey: #9aa3af;
+    --c-blue: #2563eb;
+    --c-red: #dc2626;
+    --c-green: #16a34a;
+    --c-yellow: #d97706;
+    --c-dark: #374151;
+}
+
 body {
     font-family: Arial, sans-serif;
 }
@@ -5,46 +15,47 @@ body {
 div.number {
     position: absolute;
     width: 80px;
-    height: 80px;
-    text-align: center;;
+    height: 92px;
+    text-align: center;
     font-size: 30pt;
-    padding-top: 25px;
-    background: url('./obr/hex/hex_grey.png') no-repeat;
-    background-size: 80px 89px;
+    line-height: 92px;
+    color: #fff;
+    font-weight: bold;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .5);
+    background: var(--c-grey);
+    clip-path: var(--hex-clip);
+    transform: scale(.94);
+    transition: transform .12s ease, filter .12s ease;
 }
 
 div.number:hover {
     cursor: pointer;
-    background: url('./obr/hex/hex_hover.png') no-repeat;
-    background-size: 80px 89px;
+    transform: scale(1);
+    filter: brightness(1.08);
 }
 
 .blue_hex {
-    background-image: url('./obr/hex/hex_blue.png') !important;
+    background: var(--c-blue) !important;
 }
 
 .green_hex {
-    background-image: url('./obr/hex/hex_green.png') !important;
+    background: var(--c-green) !important;
 }
 
 .red_hex {
-    background-image: url('./obr/hex/hex_red.png') !important;
+    background: var(--c-red) !important;
 }
 
 .yellow_hex {
-    background-image: url('./obr/hex/hex_yellow.png') !important;
+    background: var(--c-yellow) !important;
 }
 
 .grey_hex {
-    background-image: url('./obr/hex/hex_grey.png') !important;
+    background: var(--c-grey) !important;
 }
 
 .dark_hex {
-    background-image: url('./obr/hex/hex_dark.png') !important;
-}
-
-.lottery_hex {
-    background-image: url('./obr/hex/hex_grey_los.png') !important;
+    background: var(--c-dark) !important;
 }
 
 div.screen {
@@ -56,11 +67,11 @@ div.screen {
 }
 
 div.screen#uvod {
-    background-color: rgba(160, 160, 160, .8);
+    background-color: rgba(255, 255, 255, .9);
 }
 
 div.screen#lottery {
-    background-color: rgba(160, 160, 160, .8);
+    background-color: rgba(255, 255, 255, .9);
 }
 
 div.page {
@@ -104,35 +115,55 @@ div#playground #tym_right .name {
 div#playground #img_tym_left {
     float: left;
     width: 60px;
-    height: 67px;
-    background-size: 60px 67px;
+    height: 69px;
+    clip-path: var(--hex-clip);
+    cursor: pointer;
     margin-left: 10px;
 }
 
 div#playground #img_tym_right {
     float: right;
     width: 60px;
-    height: 67px;
-    background-size: 60px 67px;
+    height: 69px;
+    clip-path: var(--hex-clip);
+    cursor: pointer;
     margin-right: 10px;
 }
 
 div#color_select {
     position: absolute;
-    background-color: rgba(160, 160, 160, 0.6);
+    background-color: rgba(255, 255, 255, 0.85);
+    border-radius: 6px;
     padding: 10px 5px 5px 5px;
 }
 
 div#color_select div {
     margin: 2px;
     width: 30px;
-    height: 30px;
+    height: 34px;
     float: left;
-    background-size: 30px 30px;
+    clip-path: var(--hex-clip);
 }
 
 div#color_select div:hover {
     cursor: pointer;
+}
+
+div#color_select #butt_los {
+    position: relative;
+    background: #8b5cf6;
+}
+
+div#color_select #butt_los::after {
+    content: "?";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: bold;
+    font-size: 18px;
 }
 
 /*LOSOVANI*/
@@ -147,13 +178,14 @@ div#los {
 }
 
 div#los_leva, div#los_prava {
-    font-size: 50pt;
     position: absolute;
     top: 150px;
     width: 210px;
     height: 220px;
-    border: 0 solid black;
-    padding: 30px 0px 0px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 0 3px rgba(0, 0, 0, .7));
 }
 
 div#los_leva {
@@ -162,6 +194,31 @@ div#los_leva {
 
 div#los_prava {
     right: 0;
+}
+
+.lot_shape {
+    width: 180px;
+    height: 180px;
+}
+
+.shape_rect {
+    border-radius: 12px;
+}
+
+.shape_circ {
+    border-radius: 50%;
+}
+
+.shape_hex {
+    clip-path: var(--hex-clip);
+}
+
+.shape_tria {
+    clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+}
+
+.shape_koso {
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
 }
 
 /*Nápověda*/
