@@ -11,7 +11,8 @@
     --c-blue: #2563eb;
     --c-red: #dc2626;
     --c-green: #16a34a;
-    --c-yellow: #d97706;
+    --c-yellow: #facc15;
+    --c-purple: #7c3aed;
     --c-dark: #374151;
 }
 
@@ -57,12 +58,21 @@ div.number:hover {
     background: var(--c-yellow) !important;
 }
 
+.purple_hex {
+    background: var(--c-purple) !important;
+}
+
 .grey_hex {
     background: var(--c-grey) !important;
 }
 
 .dark_hex {
     background: var(--c-dark) !important;
+}
+
+div.number.yellow_hex {
+    color: #1f2937;
+    text-shadow: none;
 }
 
 div.screen {
@@ -749,7 +759,7 @@ class AzQuizGame {
     }
 
     applyColors() {
-        const rmClasses = "blue_hex yellow_hex grey_hex green_hex red_hex";
+        const rmClasses = "blue_hex yellow_hex grey_hex green_hex red_hex purple_hex";
         const targets = [
             {id: "img_tym_left", color: this.players[0].color},
             {id: "img_tym_right", color: this.players[1].color},
@@ -853,6 +863,9 @@ class AzQuizGame {
                     break;
                 case "green":
                     newColor = "yellow";
+                    break;
+                case "yellow":
+                    newColor = "purple";
                     break;
                 default:
                     newColor = "blue";
